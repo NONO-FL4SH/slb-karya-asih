@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#12664b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Buku Penghubung Harian - SLB Karya Asih</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <!-- Latar Cahaya Cair Berwarna -->
+    <div class="liquid-canvas" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+    </div>
+
+    <!-- HALAMAN LOGIN -->
+    <section id="loginView" class="login-screen">
+        <div class="login-wrapper">
+            <div class="login-brand">
+                <div class="emblem">KA</div>
+                <div>
+                    <span class="school-tag">SLB Karya Asih</span>
+                    <h1>Buku Penghubung Harian</h1>
+                </div>
+            </div>
+
+            <div class="glass-panel login-card">
+                <p class="login-desc">Sistem pemantauan 7 Kebiasaan Anak Indonesia Hebat berbasis kolaborasi orang tua dan guru wali kelas.</p>
+
+                <form id="loginForm" onsubmit="App.handleLogin(event)">
+                    <div class="field">
+                        <label for="usernameInput">Username</label>
+                        <input type="text" id="usernameInput" class="glass-input" placeholder="Masukkan username" autocomplete="off" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="passwordInput">Password</label>
+                        <input type="password" id="passwordInput" class="glass-input" placeholder="Masukkan password" required>
+                    </div>
+
+                    <p id="loginError" class="error-msg hidden">Username atau password tidak sesuai.</p>
+
+                    <button type="submit" class="btn-glass-primary">Masuk ke Aplikasi</button>
+                </form>
+
+                <div class="demo-accounts">
+                    <span class="demo-title">Akun Uji Coba (Klik untuk isi cepat):</span>
+                    <div class="demo-grid">
+                        <button type="button" class="glass-chip-btn" onclick="App.fillDemo('guru', 'guru123')">
+                            <strong>Guru Wali</strong>
+                            <span>guru / guru123</span>
+                        </button>
+                        <button type="button" class="glass-chip-btn" onclick="App.fillDemo('ahmad', '123')">
+                            <strong>Ortu Ahmad</strong>
+                            <span>ahmad / 123</span>
+                        </button>
+                        <button type="button" class="glass-chip-btn" onclick="App.fillDemo('putri', '123')">
+                            <strong>Ortu Putri</strong>
+                            <span>putri / 123</span>
+                        </button>
+                        <button type="button" class="glass-chip-btn" onclick="App.fillDemo('budi', '123')">
+                            <strong>Ortu Budi</strong>
+                            <span>budi / 123</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- APLIKASI UTAMA -->
+    <div id="appView" class="hidden">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand-inline">
+                    <div class="emblem-sm">KA</div>
+                    <div class="school-info">
+                        <span class="school-tag" id="topbarSchoolName">SLB Karya Asih</span>
+                        <h1>7 Kebiasaan Baik</h1>
+                    </div>
+                </div>
+                <div class="user-bar">
+                    <button type="button" class="btn-icon-glass hidden" id="btnInstallPWA" onclick="App.installPWA()" title="Pasang Aplikasi di HP">📲</button>
+                    <button type="button" class="btn-icon-glass" id="btnToggleReadable" onclick="App.toggleReadableMode()" title="Mode Ramah Baca (Teks Besar & Kontras Tinggi)">A+</button>
+                    <button type="button" class="btn-icon-glass" id="btnToggleTheme" onclick="App.toggleTheme()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Tema">◐</button>
+                    <span id="loggedUserLabel" class="glass-pill-badge">-</span>
+                    <button class="btn-glass-danger" onclick="App.handleLogout()">Keluar</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="wrapper">
+            <!-- Header Sapaan & Tanggal -->
+            <div class="greeting-bar">
+                <div>
+                    <h2 id="greetingTitle">Selamat Pagi</h2>
+                    <p id="formattedDateText" class="date-subtitle">-</p>
+                </div>
+                <div id="datePickerWrapper" class="date-picker-box">
+                    <label for="tanggalInput">Tanggal Pantauan</label>
+                    <input type="date" id="tanggalInput" class="glass-input" onchange="App.render()">
+                </div>
+            </div>
+
+            <!-- MENU NAVIGASI KACA DRAGGABLE (ORANG TUA) -->
+            <nav id="menuOrtu" class="glass-nav-dock hidden" aria-label="Menu Orang Tua">
+                <div class="nav-glider"></div>
+                <button type="button" class="nav-pill active" data-tab="ortu-harian" onclick="App.switchTab('ortu-harian')">Laporan Harian</button>
+                <button type="button" class="nav-pill" data-tab="ortu-riwayat" onclick="App.switchTab('ortu-riwayat')">Lencana &amp; Grafik</button>
+                <button type="button" class="nav-pill" data-tab="ortu-panduan" onclick="App.switchTab('ortu-panduan')">Panduan &amp; Rapor</button>
+            </nav>
+
+            <!-- MENU NAVIGASI KACA DRAGGABLE (GURU) -->
+            <nav id="menuGuru" class="glass-nav-dock hidden" aria-label="Menu Guru">
+                <div class="nav-glider"></div>
+                <button type="button" class="nav-pill active" data-tab="guru-harian" onclick="App.switchTab('guru-harian')">
+                    Pantauan Harian <span id="badgeUnreadGuru" class="nav-badge hidden">0</span>
+                </button>
+                <button type="button" class="nav-pill" data-tab="guru-mingguan" onclick="App.switchTab('guru-mingguan')">Analitik 7 Hari</button>
+                <button type="button" class="nav-pill" data-tab="guru-siswa" onclick="App.switchTab('guru-siswa')">Siswa &amp; Profil</button>
+            </nav>
+
+            <!-- ==================== SUB-HALAMAN ORANG TUA ==================== -->
+            
+            <!-- 1. Laporan Harian Orang Tua -->
+            <section id="tab-ortu-harian" class="sub-view hidden">
+                <div class="glass-panel student-card stagger-item" style="--stagger: 0;">
+                    <div class="student-top">
+                        <div class="student-identity">
+                            <div id="ortuAvatar" class="avatar-glass">A</div>
+                            <div>
+                                <div class="name-row">
+                                    <h3 id="ortuNamaSiswa">-</h3>
+                                    <span id="ortuKategoriBadge" class="tag-glass-info">-</span>
+                                </div>
+                                <p id="ortuKelasSiswa">-</p>
+                            </div>
+                        </div>
+                        <div id="ortuStatusBadge" class="report-status status-unfilled">Belum Dilaporkan</div>
+                    </div>
+
+                    <div class="progress-area">
+                        <div class="progress-labels">
+                            <span>Skor Kemandirian Hari Ini</span>
+                            <strong id="ortuScoreText">0 / 14 poin (0/7 kebiasaan)</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div id="ortuProgressFill" class="progress-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="weekly-strip">
+                        <span class="weekly-label">Jejak 7 Hari Terakhir:</span>
+                        <div id="weeklyDots" class="weekly-days"></div>
+                    </div>
+                </div>
+
+                <!-- Kondisi Anak Pagi Ini (Mood & Kesehatan) -->
+                <div class="glass-panel mood-box stagger-item" style="--stagger: 1;">
+                    <div class="mood-header">
+                        <div>
+                            <h3>Kondisi &amp; Kesiapan Anak Hari Ini</h3>
+                            <p>Pilih kondisi anak sebelum berangkat sekolah agar guru dapat menyesuaikan pendampingan</p>
+                        </div>
+                    </div>
+                    <div id="moodChipsContainer" class="mood-chips-grid"></div>
+                </div>
+
+                <!-- Checklist 3 Level Kemandirian + Kartu Visual + Suara -->
+                <div class="glass-panel checklist-box stagger-item" style="--stagger: 2;">
+                    <div class="box-header flex-between">
+                        <div>
+                            <h3>Daftar 7 Kebiasaan di Rumah</h3>
+                            <p>Ketuk kartu untuk mengubah status: <strong>Mandiri (2 poin)</strong> &rarr; <strong>Dibantu (1 poin)</strong> &rarr; <strong>Belum</strong></p>
+                        </div>
+                        <button type="button" class="btn-glass-accent" onclick="App.copyYesterdayHabits()">Salin Kemarin</button>
+                    </div>
+                    <div id="habitsContainer" class="habit-list"></div>
+                </div>
+
+                <div class="glass-panel note-box stagger-item" style="--stagger: 3;">
+                    <label for="catatanOrtuInput">Catatan Perkembangan Anak (Opsional)</label>
+                    <p class="field-hint">Ceritakan detail tambahan di rumah (misal: jam tidur, hal yang disukai, atau kendala tertentu).</p>
+                    <textarea id="catatanOrtuInput" class="glass-input" rows="3" placeholder="Tulis catatan untuk guru wali kelas..."></textarea>
+
+                    <!-- Upload Foto Bukti Kegiatan -->
+                    <div class="photo-upload-area">
+                        <div class="photo-upload-header">
+                            <label for="fotoKegiatanInput">Dokumentasi Kegiatan (Opsional)</label>
+                            <span class="field-hint-inline">Otomatis dikompres agar ringan</span>
+                        </div>
+                        <div class="photo-controls">
+                            <label for="fotoKegiatanInput" class="btn-glass-subtle file-trigger">
+                                + Pilih / Ambil Foto
+                            </label>
+                            <input type="file" id="fotoKegiatanInput" accept="image/*" class="hidden" onchange="App.handlePhotoSelect(event)">
+                            <button type="button" id="btnHapusFoto" class="btn-glass-danger hidden" onclick="App.removeSelectedPhoto()">Hapus Foto</button>
+                        </div>
+                        <div id="photoPreviewWrapper" class="photo-preview-box hidden">
+                            <img id="photoPreviewImg" src="" alt="Preview dokumentasi kegiatan">
+                        </div>
+                    </div>
+
+                    <div id="balasanGuruBox" class="reply-note hidden">
+                        <span class="reply-label">Tanggapan Guru Wali Kelas:</span>
+                        <p id="teksBalasanGuru"></p>
+                    </div>
+
+                    <div class="submit-row-ortu">
+                        <button id="btnSimpanOrtu" class="btn-glass-primary" style="margin-top:0;" onclick="App.simpanLaporanOrtu()">Simpan Laporan Hari Ini</button>
+                        <button type="button" class="btn-glass-subtle btn-share-wa" onclick="App.shareSummaryWA()">Bagikan ke WA</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Lencana Prestasi, Riwayat & Grafik Siswa -->
+            <section id="tab-ortu-riwayat" class="sub-view hidden">
+                <div class="summary-strip stagger-item" style="--stagger: 0;">
+                    <div class="glass-panel summary-item">
+                        <span>Poin Kemandirian</span>
+                        <strong id="ortuTotalStars" class="clr-ok">0</strong>
+                        <small>Akumulasi poin</small>
+                    </div>
+                    <div class="glass-panel summary-item">
+                        <span>Hari Melapor</span>
+                        <strong id="ortuTotalDays">0</strong>
+                        <small>Hari tercatat</small>
+                    </div>
+                    <div class="glass-panel summary-item">
+                        <span>Hari Sempurna</span>
+                        <strong id="ortuPerfectDays" class="clr-ok">0</strong>
+                        <small>7/7 kebiasaan aktif</small>
+                    </div>
+                </div>
+
+                <!-- Papan Lencana & Bintang Prestasi Anak -->
+                <div class="glass-panel section-card stagger-item" style="--stagger: 1;">
+                    <div class="box-header">
+                        <div>
+                            <h3>Papan Lencana &amp; Bintang Prestasi</h3>
+                            <p>Tunjukkan kepada ananda sebagai apresiasi atas pembiasaan baiknya di rumah</p>
+                        </div>
+                    </div>
+                    <div id="badgesContainer" class="badges-grid"></div>
+                </div>
+
+                <div class="glass-panel section-card stagger-item" style="--stagger: 2;">
+                    <div class="box-header flex-between">
+                        <div>
+                            <h3>Grafik Konsistensi 7 Kebiasaan</h3>
+                            <p>Persentase skor kemandirian tiap kebiasaan dari seluruh laporan</p>
+                        </div>
+                        <button type="button" class="btn-glass-accent" onclick="Report.printStudentReport()">Cetak Rapor (PDF)</button>
+                    </div>
+                    <div id="ortuChartContainer" class="chart-box"></div>
+                </div>
+
+                <div class="glass-panel section-card stagger-item" style="--stagger: 3;">
+                    <div class="box-header">
+                        <div>
+                            <h3>Catatan &amp; Dokumentasi Terakhir</h3>
+                            <p>Riwayat komunikasi buku penghubung dengan guru</p>
+                        </div>
+                    </div>
+                    <div id="ortuHistoryFeed" class="history-feed"></div>
+                </div>
+            </section>
+
+            <!-- 3. Panduan & Cetak Rapor -->
+            <section id="tab-ortu-panduan" class="sub-view hidden">
+                <div class="glass-panel section-card stagger-item" style="--stagger: 0;">
+                    <div class="box-header flex-between">
+                        <div>
+                            <h3>Panduan Pendampingan di Rumah</h3>
+                            <p>Tips praktis bagi orang tua untuk membiasakan kemandirian siswa SLB Karya Asih</p>
+                        </div>
+                        <button type="button" class="btn-glass-accent" onclick="Report.printStudentReport()">Cetak Laporan Bulanan</button>
+                    </div>
+                    <div id="panduanContainer" class="panduan-list"></div>
+                </div>
+            </section>
+
+            <!-- ==================== SUB-HALAMAN GURU ==================== -->
+
+            <!-- 1. Pantauan Harian Guru -->
+            <section id="tab-guru-harian" class="sub-view hidden">
+                <div class="summary-strip stagger-item" style="--stagger: 0;">
+                    <div class="glass-panel summary-item">
+                        <span>Total Siswa</span>
+                        <strong id="statTotalSiswa">0</strong>
+                        <small>Terdaftar aktif</small>
+                    </div>
+                    <div class="glass-panel summary-item">
+                        <span>Sudah Lapor</span>
+                        <strong id="statSudahLapor" class="clr-ok">0</strong>
+                        <small>Orang tua mengisi</small>
+                    </div>
+                    <div class="glass-panel summary-item">
+                        <span>Belum Lapor</span>
+                        <strong id="statBelumLapor" class="clr-warn">0</strong>
+                        <small>Perlu diingatkan</small>
+                    </div>
+                </div>
+
+                <div class="glass-panel table-box stagger-item" style="--stagger: 1;">
+                    <div class="table-toolbar">
+                        <div>
+                            <h3>Rekap Kemandirian &amp; Kondisi Harian</h3>
+                            <p class="toolbar-sub">Hijau = Mandiri (2), Kuning = Dibantu (1), Abu = Belum (0)</p>
+                        </div>
+                        <div class="toolbar-actions">
+                            <input type="text" id="searchSiswaInput" class="glass-input input-sm" placeholder="Cari nama siswa..." oninput="App.renderGuruHarian()">
+                            <select id="filterKelasGuru" class="glass-input input-filter" onchange="App.renderGuruHarian()">
+                                <option value="all">Semua Kelas</option>
+                            </select>
+                            <select id="filterStatusGuru" class="glass-input input-filter" onchange="App.renderGuruHarian()">
+                                <option value="all">Semua Status</option>
+                                <option value="sudah">Sudah Lapor</option>
+                                <option value="belum">Belum Lapor</option>
+                                <option value="unread">Catatan Baru</option>
+                            </select>
+                            <button class="btn-glass-subtle" onclick="App.exportCSV()">CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="responsive-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Siswa</th>
+                                    <th>Status &amp; Kondisi</th>
+                                    <th>Kemandirian (1–7)</th>
+                                    <th>Catatan &amp; Bukti Foto</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Analitik 7 Hari -->
+            <section id="tab-guru-mingguan" class="sub-view hidden">
+                <div class="glass-panel section-card stagger-item" style="--stagger: 0; margin-top: 0;">
+                    <div class="box-header">
+                        <div>
+                            <h3>Grafik Perbandingan Skor Kemandirian (7 Hari)</h3>
+                            <p id="weeklyChartSubtitle">Akumulasi poin kemandirian per siswa (maksimal 98 poin dalam 7 hari)</p>
+                        </div>
+                    </div>
+                    <div id="guruWeeklyChart" class="chart-box"></div>
+                </div>
+
+                <div class="glass-panel table-box stagger-item" style="--stagger: 1;">
+                    <div class="table-toolbar">
+                        <div>
+                            <h3>Tabel Evaluasi 7 Hari Terakhir</h3>
+                            <p id="weeklyRangeLabel" class="toolbar-sub">Akumulasi 7 hari terakhir hingga tanggal terpilih</p>
+                        </div>
+                        <div class="toolbar-actions">
+                            <button class="btn-glass-subtle" onclick="App.exportWeeklyCSV()">Unduh CSV Mingguan</button>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="responsive-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Siswa</th>
+                                    <th>Hari Lapor</th>
+                                    <th>Skor Kemandirian</th>
+                                    <th>Rata-rata</th>
+                                    <th>Predikat</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruWeeklyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Manajemen Data Siswa, Profil Guru & Backup -->
+            <section id="tab-guru-siswa" class="sub-view hidden">
+                <div class="glass-panel profile-card stagger-item" style="--stagger: 0;">
+                    <div class="flex-between">
+                        <div>
+                            <h3>Profil Guru &amp; Kop Rapor</h3>
+                            <p class="toolbar-sub" id="teacherProfileSummary">-</p>
+                        </div>
+                        <button type="button" class="btn-glass-subtle" onclick="App.openTeacherProfileModal()">Edit Profil Rapor</button>
+                    </div>
+                </div>
+
+                <div class="glass-panel table-box stagger-item" style="--stagger: 1;">
+                    <div class="table-toolbar">
+                        <div>
+                            <h3>Daftar Siswa &amp; Akun Orang Tua</h3>
+                            <p class="toolbar-sub">Kelola profil pendampingan, edit data siswa, dan cetak rapor bulanan</p>
+                        </div>
+                        <div class="toolbar-actions">
+                            <input type="text" id="searchDataSiswaInput" class="glass-input input-sm" placeholder="Cari nama, kelas, atau kekhususan..." oninput="App.renderGuruSiswa()">
+                            <button class="btn-glass-accent" onclick="App.openStudentModal()">+ Tambah Siswa</button>
+                        </div>
+                    </div>
+
+                    <div class="backup-bar">
+                        <span>Cadangan Data Lokal:</span>
+                        <div class="backup-btns">
+                            <button type="button" class="btn-glass-subtle" onclick="Storage.exportBackupJSON()">Backup JSON</button>
+                            <label class="btn-glass-subtle file-trigger">
+                                Restore JSON
+                                <input type="file" accept=".json" class="hidden" onchange="App.handleRestoreBackup(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table class="responsive-table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Siswa &amp; Profil</th>
+                                    <th>Kelas</th>
+                                    <th>Akun Ortu</th>
+                                    <th>No. WhatsApp</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="guruStudentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <div class="wrapper">
+                SLB Karya Asih &bull; Buku Penghubung Digital 7 Kebiasaan Anak Indonesia Hebat
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL TANGGAPI LAPORAN ORANG TUA -->
+    <div id="modalTanggapan" class="modal-overlay" aria-hidden="true" onclick="App.closeModalBackdrop(event, 'modalTanggapan')">
+        <div class="glass-modal">
+            <div class="modal-header">
+                <div>
+                    <span class="school-tag">Tanggapan Guru</span>
+                    <h3 id="replyModalStudentName">Nama Siswa</h3>
+                </div>
+                <button type="button" class="btn-close-glass" onclick="App.toggleModal('modalTanggapan', false)" aria-label="Tutup">&times;</button>
+            </div>
+
+            <div class="parent-quote-glass">
+                <span class="quote-label">Kondisi &amp; Catatan Orang Tua:</span>
+                <p id="replyModalMoodBadge" style="margin-bottom:4px;"></p>
+                <p id="replyModalParentNote">Tidak ada catatan.</p>
+                <div id="replyModalPhotoBox" class="modal-photo-preview hidden">
+                    <img id="replyModalPhotoImg" src="" alt="Foto bukti kegiatan" onclick="App.openLightbox(this.src)">
+                </div>
+            </div>
+
+            <form onsubmit="App.simpanTanggapanModal(event)">
+                <input type="hidden" id="replyTargetStudentId">
+                
+                <div class="field">
+                    <label for="replyTextarea">Tulis Apresiasi / Tanggapan</label>
+                    <textarea id="replyTextarea" class="glass-input-modal" rows="3" placeholder="Tulis pesan untuk orang tua siswa..."></textarea>
+                </div>
+
+                <div class="quick-replies">
+                    <span>Template cepat:</span>
+                    <div class="quick-chips">
+                        <button type="button" onclick="App.insertQuickReply('Terima kasih Ayah/Bunda atas laporannya hari ini. Pertahankan terus kemandiriannya ya!')">Apresiasi</button>
+                        <button type="button" onclick="App.insertQuickReply('Hebat sekali ananda hari ini! Tetap semangat pembiasaan baiknya di rumah.')">Semangat</button>
+                        <button type="button" onclick="App.insertQuickReply('Terima kasih info kondisi ananda pagi ini, akan kami sesuaikan pendampingannya di sekolah.')">Terima Info Kondisi</button>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-glass-subtle" onclick="App.toggleModal('modalTanggapan', false)">Batal</button>
+                    <button type="submit" class="btn-glass-primary-inline">Kirim Tanggapan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT SISWA & AKUN -->
+    <div id="modalSiswa" class="modal-overlay" aria-hidden="true" onclick="App.closeModalBackdrop(event, 'modalSiswa')">
+        <div class="glass-modal">
+            <div class="modal-header">
+                <div>
+                    <span class="school-tag" id="studentModalTag">Data Baru</span>
+                    <h3 id="studentModalTitle">Tambah Siswa &amp; Akun Orang Tua</h3>
+                </div>
+                <button type="button" class="btn-close-glass" onclick="App.toggleModal('modalSiswa', false)" aria-label="Tutup">&times;</button>
+            </div>
+            <p class="modal-desc">Kelola profil kebutuhan pendampingan serta akun login orang tua.</p>
+            
+            <form onsubmit="App.simpanDataSiswa(event)">
+                <input type="hidden" id="editStudentId">
+                <div class="field">
+                    <label for="newNama">Nama Lengkap Siswa</label>
+                    <input type="text" id="newNama" class="glass-input-modal" placeholder="Contoh: Bagas Pratama" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="newKelas">Kelas</label>
+                        <input type="text" id="newKelas" class="glass-input-modal" placeholder="SDLB - Kelas 2A" required>
+                    </div>
+                    <div class="field">
+                        <label for="newKategori">Kekhususan</label>
+                        <select id="newKategori" class="glass-input-modal">
+                            <option value="Hambatan Pendengaran">Hambatan Pendengaran</option>
+                            <option value="Hambatan Penglihatan">Hambatan Penglihatan</option>
+                            <option value="Hambatan Intelektual">Hambatan Intelektual</option>
+                            <option value="Hambatan Fisik">Hambatan Fisik</option>
+                            <option value="Spektrum Autisme">Spektrum Autisme</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="newWa">No. WhatsApp Orang Tua (Opsional)</label>
+                    <input type="text" id="newWa" class="glass-input-modal" placeholder="Contoh: 6281234567890">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="newUser">Username Ortu</label>
+                        <input type="text" id="newUser" class="glass-input-modal" placeholder="bagas" autocomplete="off" required>
+                    </div>
+                    <div class="field">
+                        <label for="newPass">Password</label>
+                        <input type="text" id="newPass" class="glass-input-modal" placeholder="123" autocomplete="off" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-glass-subtle" onclick="App.toggleModal('modalSiswa', false)">Batal</button>
+                    <button type="submit" class="btn-glass-primary-inline">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL EDIT PROFIL GURU & SEKOLAH -->
+    <div id="modalProfilGuru" class="modal-overlay" aria-hidden="true" onclick="App.closeModalBackdrop(event, 'modalProfilGuru')">
+        <div class="glass-modal">
+            <div class="modal-header">
+                <div>
+                    <span class="school-tag">Pengaturan Rapor</span>
+                    <h3>Profil Guru Wali &amp; Sekolah</h3>
+                </div>
+                <button type="button" class="btn-close-glass" onclick="App.toggleModal('modalProfilGuru', false)" aria-label="Tutup">&times;</button>
+            </div>
+            <p class="modal-desc">Informasi ini akan otomatis ditampilkan pada kop surat dan tanda tangan cetak rapor PDF.</p>
+            
+            <form onsubmit="App.saveTeacherProfile(event)">
+                <div class="field">
+                    <label for="profSchoolName">Nama Sekolah</label>
+                    <input type="text" id="profSchoolName" class="glass-input-modal" required>
+                </div>
+                <div class="field">
+                    <label for="profTeacherName">Nama Guru Wali Kelas (Beserta Gelar)</label>
+                    <input type="text" id="profTeacherName" class="glass-input-modal" required>
+                </div>
+                <div class="field">
+                    <label for="profTeacherNip">NIP / NUPTK Guru (Opsional)</label>
+                    <input type="text" id="profTeacherNip" class="glass-input-modal">
+                </div>
+                <div class="field">
+                    <label for="profPrincipalName">Nama Kepala Sekolah</label>
+                    <input type="text" id="profPrincipalName" class="glass-input-modal" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-glass-subtle" onclick="App.toggleModal('modalProfilGuru', false)">Batal</button>
+                    <button type="submit" class="btn-glass-primary-inline">Simpan Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX PREVIEW FOTO -->
+    <div id="modalLightbox" class="modal-overlay" aria-hidden="true" onclick="App.toggleModal('modalLightbox', false)">
+        <div class="lightbox-content">
+            <img id="lightboxImg" src="" alt="Foto kegiatan ukuran penuh">
+            <button type="button" class="btn-glass-subtle" style="margin-top:12px;" onclick="App.toggleModal('modalLightbox', false)">Tutup Pratinjau</button>
+        </div>
+    </div>
+
+    <!-- AREA KHUSUS CETAK RAPOR (TERSEMBUNYI DI LAYAR, MUNCUL SAAT PRINT/PDF) -->
+    <div id="printReportArea" class="print-only"></div>
+
+    <!-- TOMBOL BANTUAN WHATSAPP MELAYANG -->
+    <a href="https://wa.me/6281238234538?text=Halo%2C%20saya%20butuh%20bantuan%20terkait%20aplikasi%20Buku%20Penghubung%20SLB%20Karya%20Asih."
+       target="_blank"
+       rel="noopener noreferrer"
+       class="floating-wa-btn"
+       aria-label="Hubungi Bantuan Pembuat Web via WhatsApp"
+       title="Bantuan Pembuat Web (WhatsApp)">
+        <svg viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.458 1.71 6.4L3.2 28.8l6.584-1.726a12.74 12.74 0 0 0 6.22 1.61h.006c7.058 0 12.798-5.74 12.798-12.8 0-3.42-1.332-6.636-3.75-9.054A12.716 12.716 0 0 0 16.004 3.2zm0 23.326h-.004a10.61 10.61 0 0 1-5.41-1.482l-.388-.23-3.908 1.024 1.044-3.81-.252-.402a10.586 10.586 0 0 1-1.624-5.63c0-5.864 4.772-10.636 10.642-10.636 2.842 0 5.512 1.108 7.52 3.118a10.568 10.568 0 0 1 3.116 7.522c0 5.866-4.774 10.636-10.736 10.636zm5.836-7.968c-.32-.16-1.892-.934-2.186-1.04-.294-.108-.508-.16-.72.16-.214.32-.826 1.04-1.014 1.254-.186.214-.374.24-.694.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.894-1.778-2.214-.186-.32-.02-.494.14-.652.144-.144.32-.374.48-.56.16-.188.214-.32.32-.534.106-.214.054-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.614-.01c-.214 0-.56.08-.854.4-.294.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.308.16.214 2.256 3.444 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.128.614-.092 1.892-.774 2.158-1.52.266-.748.266-1.388.186-1.52-.08-.134-.294-.214-.614-.374z"/>
+        </svg>
+        <span class="floating-wa-label">Bantuan Web</span>
+    </a>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Modul JavaScript Terstruktur -->
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/report.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
